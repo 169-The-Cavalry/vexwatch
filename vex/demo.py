@@ -88,8 +88,8 @@ class DemoClient:
         rng, teams, used = self.rng, [], set()
         for i, letter in enumerate("ABCD"):
             used.add(f"169{letter}")
-            teams.append(self._team(2000 + i, f"169{letter}", f"Alden Robotics {letter}",
-                                    "Demo Boys' School", ("Philadelphia", "Pennsylvania")))
+            teams.append(self._team(2000 + i, f"169{letter}", f"The Cavalry {letter}",
+                                    "The Haverford School", ("Haverford", "PA")))
         while len(teams) < 36:
             number = f"{rng.randint(200, 99999)}{rng.choice('ABCDEFGHJKLMNPRSTUVXYZ')}"
             if number in used or number.startswith("169"):
