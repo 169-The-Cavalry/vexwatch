@@ -1,0 +1,8 @@
+# Test-server port for each student.  Format:  username  port
+# Mr. Alden edits this file. Use ports 8001-8099.
+# Each student opens http://<test-server>:<his port> in Chrome.
+
+student1   8001
+student2   8002
+student3   8003
+student4   8004

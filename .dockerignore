@@ -1,0 +1,22 @@
+# Secrets
+.env
+*.env
+
+# Not needed in the image
+.git/
+.gitignore
+.gitattributes
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+deploy/
+*.md
+.env.example
+docker-compose.yml
+Dockerfile
+.dockerignore
+Thumbs.db
+desktop.ini
+# Keep tests/: the Dockerfile's test stage runs them

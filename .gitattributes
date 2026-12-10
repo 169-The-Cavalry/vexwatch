@@ -1,0 +1,14 @@
+# Line endings: LF everywhere, in the repo AND in working copies. This folder is
+# shared between Windows and Linux (OneDrive), so both must see the same bytes.
+* text=auto eol=lf
+
+# Shell scripts and Docker files run on Linux: always LF, even on Windows
+*.sh        text eol=lf
+Dockerfile  text eol=lf
+.dockerignore text eol=lf
+.env.example text eol=lf
+
+# Binary files: never touch
+*.png  binary
+*.jpg  binary
+*.ico  binary

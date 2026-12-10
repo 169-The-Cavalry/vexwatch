@@ -1,0 +1,6 @@
+# For working on the app: everything the app needs, plus tools for developing it.
+#   pip install -r requirements-dev.txt
+# The Docker image installs only requirements.txt (plus this file in its test stage).
+-r requirements.txt
+pytest==9.*
+python-dotenv==1.*
