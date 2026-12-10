@@ -17,7 +17,7 @@
   --loss: #fd7e14;   /* true orange, so a loss never looks like the red alliance */
   --tie: #8c959f;
   --club: #8250df;
-  --live: #bf8700;
+  --live: #fcc419;   /* bright yellow: live matches should jump out */
   --accent: #1f6feb;
 }
 
@@ -32,7 +32,7 @@
     --blue-soft: #16253d;
     --win: #3fb950;
     --loss: #ff922b;
-    --live: #e3b341;
+    --live: #ffd43b;
     --accent: #58a6ff;
   }
 }
@@ -134,7 +134,10 @@ main {
 
 .eta { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
 .est, .final-label { color: var(--muted); font-size: .85rem; }
-.live { font-weight: 800; color: var(--live); animation: pulse 1.6s ease-in-out infinite; }
+.live {
+  display: inline-block; padding: 2px 10px; border-radius: 7px;
+  background: var(--live); color: #1a1600; font-weight: 800;
+  animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .45; } }
 
 .badge {
