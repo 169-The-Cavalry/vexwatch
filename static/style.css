@@ -14,7 +14,7 @@
   --blue: #1f6feb;
   --blue-soft: #eaf1fe;
   --win: #1a7f37;
-  --loss: #cf222e;
+  --loss: #d9480f;   /* orange, so a loss never looks like the red alliance */
   --tie: #8c959f;
   --club: #8250df;
   --live: #bf8700;
@@ -31,7 +31,7 @@
     --red-soft: #3a1a20;
     --blue-soft: #16253d;
     --win: #3fb950;
-    --loss: #ff6b6b;
+    --loss: #f76707;
     --live: #e3b341;
     --accent: #58a6ff;
   }
