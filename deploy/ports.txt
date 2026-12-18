@@ -3,7 +3,7 @@
 # Each student opens http://<test-server>:<his port> in Chrome.
 
 tberkman     8001
-ebielF       8002
+ebielf       8002
 sahimanj     8003
 henrymedia   8004
 stu          8099

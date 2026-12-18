@@ -94,6 +94,26 @@ def sort_key(match):
     return (round_info(match)[2], match.get("instance") or 0, match.get("matchnum") or 0)
 
 
+# A started match still showing 0-0 after this long is taken to be a real 0-0 result.
+ZERO_ZERO_AFTER = timedelta(minutes=20)
+
+
+def is_scored(match, now):
+    """
+    Is this match over, with its result posted?
+
+    The real API has a "scored" field, but it stays false even for events that
+    ended weeks ago (seen December 2026). So we look at the scores themselves:
+    they are 0-0 until the result is posted.
+    """
+    if match.get("scored"):
+        return True
+    if any(a.get("score") for a in match.get("alliances") or []):
+        return True
+    started = parse_time(match.get("started"))
+    return started is not None and now - started >= ZERO_ZERO_AFTER
+
+
 class MatchWatcher:
     """
     Remembers when we first saw each match get scored: our fallback for
@@ -111,7 +131,7 @@ class MatchWatcher:
         last = self.last_look.get(event_id)
         trustworthy = last is not None and now - last <= self.MAX_GAP
         for m in raw_matches:
-            if m.get("scored") and m["id"] not in self.first_scored:
+            if is_scored(m, now) and m["id"] not in self.first_scored:
                 self.first_scored[m["id"]] = now if trustworthy else None
         self.last_look[event_id] = now
 
@@ -189,7 +209,7 @@ class VexService:
             raw = self.client.get_all(f"/events/{event_id}/divisions/{div['id']}/matches",
                                       ttl=TTL_MATCHES)
             self.watcher.note(event_id, raw, now)
-            matches = sorted((self._normalize(m, regex, div) for m in raw if m.get("round") != 1),
+            matches = sorted((self._normalize(m, regex, div, now) for m in raw if m.get("round") != 1),
                              key=lambda m: m["_sort"])
             estimates, lateness, cycle = estimate_starts(matches, now)
             for m in matches:
@@ -206,8 +226,8 @@ class VexService:
         all_matches.sort(key=lambda m: (m["_sort"], m["division"] or ""))
         return event, all_matches, division_info, now
 
-    def _normalize(self, m, regex, division):
-        scored = bool(m.get("scored"))
+    def _normalize(self, m, regex, division, now):
+        scored = is_scored(m, now)
         alliances = {a.get("color"): a for a in m.get("alliances") or []}
 
         def side(color):
