@@ -24,28 +24,34 @@ their changes on a shared test server.
 - 2026-12-18: Fixed matches sticking on "On field now" after they ended. The
   API's `scored` field never becomes true, so `is_scored()` in `vex/service.py`
   now goes by the scores. Tests are in `tests/test_scored.py`.
-- Checked the fix from the laptop against live Akron data: Q4 and Q5 show as
-  wins. Not yet confirmed on the deployed copy as a match finishes (Q15 is the
-  first chance).
+  Confirmed on the deployed copy: Q15 switched to its result correctly.
+- Fixed "Show earlier matches", which did nothing when tapped: the choice was
+  reset on every redraw. It is now reset in `route()` (`static/app.js`), only when
+  leaving the tournament's pages. Confirmed working on the deployed copy.
+- Made the refresh and settings buttons bigger (44px tap area), and refresh now
+  spins once when tapped. Confirmed working on the deployed copy.
 - Changed `ebielF` to `ebielf` in `deploy/ports.txt` to match a lowercase Linux
   username.
 
 ## Next steps
-1. Watch a match finish on the deployed copy: it should go from "On field now" to
-   a win or loss. Also watch for a result showing too early (see Open questions).
-2. On the school server, run `git remote -v` in the clone. If it shows the old
+1. On the school server, run `git remote -v` in the clone. If it shows the old
    organization, run
    `git remote set-url origin https://github.com/169-The-Cavalry/vexwatch.git`.
-3. Finish checking the API assumptions listed in README.md. Seen so far: real
+2. Finish checking the API assumptions listed in README.md. Seen so far: real
    start times arrive, times include their offset, and round codes 2 to 6 appear
    as expected. Still to check: how far the data lags behind VEX Via.
-4. When ready for a real release, on the laptop:
+3. When ready for a real release, on the laptop:
    `git tag v1.0 && git push origin v1.0`, then run `./deploy/deploy.sh` on the
    production server.
 
 ## Open questions / decisions
 - Does the API ever post partial scores during a match? If so, the app would show
-  a win or loss too early. Not yet observed either way.
+  a win or loss too early. Q15 switched correctly, but this wasn't specifically
+  checked.
+- "Earlier" matches are those that ended more than `RECENT_MINUTES` (10) ago. The
+  link shows all of them, with no limit.
+- Keep the refresh button: opened from a home screen icon, the app has no browser
+  reload button.
 - A started match still at 0-0 after 20 minutes is treated as a real 0-0 tie
   (`ZERO_ZERO_AFTER` in `vex/service.py`).
 - Servers use `deploy/deploy.sh` (port 8080, demo copy on 8081), not plain
@@ -70,5 +76,8 @@ their changes on a shared test server.
   script writes its history there, which git would see as local changes.
 - `deploy.sh` refuses to run if the server's clone has local changes. Change
   things on the laptop and push. Never edit on the server.
+- After a deploy that changes `static/` or `templates/`, people must reload the
+  page in the browser. The app's own refresh button only fetches match data.
+  Server-only changes reach phones at the next 30-second refresh.
 - Run the live and demo deploys one after the other: they share trial port 18080.
 - The venv lives in `~/.venvs/vexwatch` (outside OneDrive), not `.venv/`.
