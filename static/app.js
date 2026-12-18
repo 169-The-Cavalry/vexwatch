@@ -108,7 +108,9 @@ function setBar({ title = "VEX Watch", back = null }) {
 function route() {
   const hash = location.hash || "#/";
   let m;
-  if (state.refresher === showBoard && !hash.startsWith("#/event/")) state.boardScroll = 0;
+  // Leaving this tournament's pages: forget the match list's scroll position and
+  // "earlier matches" choice. Team pages keep both, so Back returns you to the same view.
+  if (!hash.startsWith("#/event/")) { state.boardScroll = 0; state.showEarlier = false; }
   if ((m = hash.match(/^#\/event\/(\d+)\/team\/(\d+)$/))) return showTeam(+m[1], +m[2]);
   if ((m = hash.match(/^#\/event\/(\d+)$/))) return showBoard(+m[1]);
   if (hash === "#/events") return showEvents();
@@ -252,7 +254,6 @@ setInterval(() => {
 // ------------------------------------------------------------------ match list (front screen)
 async function showBoard(eventId) {
   store.set("eventId", eventId);
-  if (state.refresher !== showBoard) state.showEarlier = false;
   state.refresher = () => showBoard(eventId);
   setBar({ title: "Matches", back: null });
   if (!view().querySelector(".board")) view().innerHTML = `<p class="empty">Loading matches…</p>`;
@@ -412,7 +413,12 @@ async function start() {
     state.config = { default_pattern: "169*", refresh_seconds: 30, demo: false };
   }
 
-  $("#refresh").addEventListener("click", () => (state.refresher ? state.refresher() : route()));
+  $("#refresh").addEventListener("click", () => {
+    // One quick turn, so you can tell the tap worked even if nothing has changed.
+    $("#refresh").animate?.([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+      { duration: 600, easing: "ease-in-out" });
+    if (state.refresher) state.refresher(); else route();
+  });
   window.addEventListener("hashchange", route);
   setInterval(() => {
     if (document.visibilityState === "visible") state.refresher?.();

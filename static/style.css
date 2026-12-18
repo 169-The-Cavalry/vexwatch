@@ -68,7 +68,11 @@ button, input { font: inherit; }
   padding: 8px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap;
 }
 #back { font-weight: 600; color: #8cc4ff; font-size: 1.05rem; }
-.bar-btn.icon { font-size: 1.25rem; line-height: 1; }
+.bar-btn.icon {                 /* 44px = Apple's recommended minimum tap size */
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0;
+  font-size: 1.75rem; line-height: 1; text-decoration: none;
+}
 .bar-btn:active { background: rgba(255,255,255,.12); }
 .demo-tag {
   font-size: .7rem; font-weight: 800; letter-spacing: .05em;
