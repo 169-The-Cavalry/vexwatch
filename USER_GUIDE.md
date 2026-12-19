@@ -14,6 +14,7 @@ the web address you were given.
    - **Green border:** we won
    - **Orange border:** we lost
 3. **Tap a team number** to see that team's rank, record and matches.
+   Tap another team across the top to switch to it, or **‹ Matches** to go back.
 4. **Tap "Show earlier matches"** to see matches that ended more than a few
    minutes ago. The list jumps to the last completed match. Scroll up for older
    ones.

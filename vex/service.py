@@ -321,31 +321,33 @@ class VexService:
         }
 
     # ------------------------------------------------------------ screens
+    def _my_teams_here(self, event_id, regex, candidates):
+        """Our teams at this event, for the row of team links. Empty if the API fails."""
+        try:
+            here = self.client.get_all(f"/events/{event_id}/teams", {"number[]": candidates},
+                                       ttl=TTL_EVENT)
+        except ApiError:
+            return []
+        return sorted(({"id": t["id"], "number": t["number"]} for t in here
+                       if regex.match(t.get("number", ""))), key=lambda t: t["number"])
+
     def event_board(self, event_id, pattern):
         regex, candidates = parse_pattern(pattern)
         event, matches, divisions, now = self._event_matches(event_id, regex)
         cutoff = now - self.recent
         mine = [self._serialize(m, lambda t: t["mine"], cutoff) for m in matches if m["mine"]]
 
-        try:
-            here = self.client.get_all(f"/events/{event_id}/teams", {"number[]": candidates},
-                                       ttl=TTL_EVENT)
-            my_teams = sorted(({"id": t["id"], "number": t["number"]} for t in here
-                               if regex.match(t.get("number", ""))), key=lambda t: t["number"])
-        except ApiError:
-            my_teams = []
-
         return {
             "event": self._event_summary(event, now),
             "server_now": iso(now),
             "recent_minutes": minutes(self.recent),
             "divisions": divisions,
-            "my_teams": my_teams,
+            "my_teams": self._my_teams_here(event_id, regex, candidates),
             "matches": mine,
         }
 
     def team_detail(self, event_id, team_id, pattern):
-        regex, _ = parse_pattern(pattern)
+        regex, candidates = parse_pattern(pattern)
         event, matches, divisions, now = self._event_matches(event_id, regex)
         team = self.client.get_one(f"/teams/{team_id}", ttl=TTL_TEAMS)
         is_this_team = lambda t: t["id"] == team_id  # noqa: E731
@@ -376,6 +378,7 @@ class VexService:
                 "city": loc.get("city"), "region": loc.get("region"), "country": loc.get("country"),
                 "grade": team.get("grade"), "mine": bool(regex.match(team.get("number", ""))),
             },
+            "my_teams": self._my_teams_here(event_id, regex, candidates),
             "ranking": self._ranking(event, team_id),
             "skills": self._skills(event_id, team_id),
             "awards": self._awards(event_id, team_id),

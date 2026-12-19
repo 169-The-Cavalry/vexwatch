@@ -16,7 +16,7 @@ Phone / tablet  --->  this Flask app (Docker)  --->  events.vex.com API
 |---|---|
 | **Choose tournament** | Tournaments your teams are registered for: *Happening today* first, then upcoming, then earlier this season. Or type any event code (RE-…). |
 | **Matches** (front screen) | Only matches with one of your teams, in match order. Finished matches stay for 10 minutes, then hide under "Show earlier matches". Results show **W / L / T**, or a purple badge when two of your teams played each other. Upcoming matches show a countdown ("~12 min"), the estimated start and the scheduled time. Tap any team to open its page. |
-| **Team** | Rank, record, WP/AP/SP, average and high score, skills, awards, the next match (partner and opponents), and every match at this event. **‹ Matches** goes back to the (refreshed) list. |
+| **Team** | Rank, record, WP/AP/SP, average and high score, skills, awards, the next match (partner and opponents), and every match at this event. Links to your other teams run across the top. **‹ Matches** goes back to the (refreshed) list. |
 | **Settings** ⚙︎ | Your team pattern, saved on this device. |
 
 Opening the app goes straight to the match list if the tournament you last

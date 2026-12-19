@@ -120,6 +120,8 @@ main {
 .pace { margin-top: 6px; font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chips .team { background: var(--card); padding: 4px 10px; border-radius: 999px; }
+.chips .team.this { background: var(--accent); color: #fff; text-decoration: none; padding: 4px 10px; border-radius: 999px; }
+.team-page > .chips { margin: 0 4px 12px; }
 
 .match {
   background: var(--card); border-radius: 12px; padding: 10px 12px 8px; margin-bottom: 10px;
@@ -132,11 +134,12 @@ main {
 .match.st-on_field { border-left-color: var(--live); box-shadow: 0 0 0 2px var(--live) inset; }
 
 .m-head { display: flex; align-items: center; gap: 10px; }
-.m-name { font-size: 1.35rem; font-weight: 800; min-width: 3.2em; }
+.m-name { font-size: 1.35rem; font-weight: 800; min-width: 3.2em; white-space: nowrap; }
 .m-status { display: flex; align-items: baseline; gap: 8px; margin-left: auto; text-align: right; }
 .m-meta { color: var(--muted); font-size: .82rem; margin: 2px 0 6px; }
 
-.eta { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+.eta { font-size: 1.3rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
+.eta.due + .est { display: none; }   /* when due, the estimate is just the current time */
 .est, .final-label { color: var(--muted); font-size: .85rem; }
 .live {
   display: inline-block; padding: 2px 10px; border-radius: 7px;

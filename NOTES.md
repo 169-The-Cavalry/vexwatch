@@ -1,6 +1,6 @@
 # VEX Watch: Notes
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-19_
 
 ## What this is
 A Flask web app, run in Docker, that lets you follow your own teams' matches at a
@@ -21,30 +21,46 @@ their changes on a shared test server.
 - No release tags yet.
 
 ## Where we left off
-- 2026-12-18: Fixed matches sticking on "On field now" after they ended. The
-  API's `scored` field never becomes true, so `is_scored()` in `vex/service.py`
-  now goes by the scores. Tests are in `tests/test_scored.py`.
-  Confirmed on the deployed copy: Q15 switched to its result correctly.
-- Fixed "Show earlier matches", which did nothing when tapped: the choice was
-  reset on every redraw. It is now reset in `route()` (`static/app.js`), only when
-  leaving the tournament's pages. Confirmed working on the deployed copy.
-- Made the refresh and settings buttons bigger (44px tap area), and refresh now
-  spins once when tapped. Confirmed working on the deployed copy.
-- Changed `ebielF` to `ebielf` in `deploy/ports.txt` to match a lowercase Linux
-  username.
+2026-12-19, during the Akron event. The last two bullets were not yet committed
+or deployed when this was written; the rest is live.
+- Start-time estimates reset each day (`vex/estimates.py`). A jump of more than 6
+  hours in the schedule means a new day.
+- When all posted matches are over, the top line names the last round, e.g.
+  "Qualification matches complete" (`vex/service.py`). With several divisions,
+  each line starts with the division's name.
+- "Show earlier matches" jumps to the last completed match, and "Hide" sits just
+  above the recent matches (`static/app.js`).
+- "Due now" became "Due now/On field" (`static/app.js`, `static/style.css`).
+- Team pages list our teams across the top for switching, and a refresh no longer
+  scrolls them to the top (`static/app.js`, `static/style.css`,
+  `vex/service.py`, new `tests/test_team_page.py`).
 
 ## Next steps
-1. On the school server, run `git remote -v` in the clone. If it shows the old
+1. Commit (include the new `tests/test_team_page.py`), push, run
+   `./deploy/deploy.sh main`, then check on the iPhone: team switching,
+   "‹ Matches", and the "Due now/On field" row. Not yet tried in Safari.
+2. On the school server, run `git remote -v` in the clone. If it shows the old
    organization, run
    `git remote set-url origin https://github.com/169-The-Cavalry/vexwatch.git`.
-2. Finish checking the API assumptions listed in README.md. Seen so far: real
-   start times arrive, times include their offset, and round codes 2 to 6 appear
-   as expected. Still to check: how far the data lags behind VEX Via.
 3. When ready for a real release, on the laptop:
    `git tag v1.0 && git push origin v1.0`, then run `./deploy/deploy.sh` on the
    production server.
+4. Later: serve the app over HTTPS, first on the classroom or home server. Decide
+   on a hostname and how to get a certificate.
+5. After HTTPS: lock screen notifications ("169R plays in about 10 minutes",
+   results). iPhones need iOS 16.4+, the app on the home screen, and a tap to
+   allow them. The server must also check matches when nobody has the app open,
+   and store who wants which alerts. Possible student project.
 
 ## Open questions / decisions
+- Google Cloud Run is a possible later home. It provides HTTPS itself, but it can
+  stop idle copies or run several, which conflicts with the in-memory cache and
+  match watcher (see the one-worker rule below).
+- If 10+ minutes pass after a round and the next isn't posted, the app shows the
+  full list from the first match. Decided to keep this.
+- No middle/high school filter: big events split into divisions by size, not
+  grade, and all registered 169 teams are high school.
+- No automatic page reload after a deploy: not worth it once debugging is done.
 - Does the API ever post partial scores during a match? If so, the app would show
   a win or loss too early. Q15 switched correctly, but this wasn't specifically
   checked.
@@ -64,6 +80,10 @@ their changes on a shared test server.
 - Keep gunicorn at ONE worker: the cache and match watcher live in memory.
 
 ## Gotchas
+- The API runs behind: the event uploads all matches in batches, seen 2.5 to 5+
+  minutes apart during eliminations (2026-12-19). A match can start and finish
+  between batches, so it may never show "On field now". Faster refresh won't help.
+- Elimination matches have no scheduled time in the API.
 - Don't trust the API's `scored` field: it was false for every match checked, even
   at events that ended days earlier (Downingtown, Worcester). Unplayed matches
   show 0-0, not blank. The demo does set `scored`, so demo mode hides this bug.
@@ -77,7 +97,7 @@ their changes on a shared test server.
 - `deploy.sh` refuses to run if the server's clone has local changes. Change
   things on the laptop and push. Never edit on the server.
 - After a deploy that changes `static/` or `templates/`, people must reload the
-  page in the browser. The app's own refresh button only fetches match data.
+  page in the browser, or swipe the home screen app away and reopen it. The app's own refresh button only fetches match data.
   Server-only changes reach phones at the next 30-second refresh.
 - Run the live and demo deploys one after the other: they share trial port 18080.
 - The venv lives in `~/.venvs/vexwatch` (outside OneDrive), not `.venv/`.

@@ -79,9 +79,13 @@ function dateRange(startIso, endIso) {
   return a === b ? a : `${a} – ${b}`;
 }
 
+function isDue(estIso) {
+  return new Date(estIso) - now() <= 30000;
+}
+
 function countdown(estIso) {
   const mins = (new Date(estIso) - now()) / 60000;
-  if (mins <= 0.5) return "Due now";
+  if (isDue(estIso)) return "Due now/On field";   // the API can be minutes late reporting a start
   if (mins < 1.5) return "~1 min";
   if (mins < 60) return `~${Math.round(mins)} min`;
   const h = Math.floor(mins / 60), m = Math.round(mins % 60);
@@ -211,7 +215,7 @@ function matchRow(m, eventId, highlightId = null) {
   } else if (m.state === "on_field") {
     status = `<span class="live">On field now</span>`;
   } else if (m.est_start) {
-    status = `<span class="eta" data-est="${m.est_start}">${countdown(m.est_start)}</span>
+    status = `<span class="eta ${isDue(m.est_start) ? "due" : ""}" data-est="${m.est_start}">${countdown(m.est_start)}</span>
               <span class="est">est ${clock(m.est_start)}</span>`;
   } else {
     status = `<span class="est">Not yet scheduled</span>`;
@@ -248,8 +252,16 @@ function matchRow(m, eventId, highlightId = null) {
 
 // Countdowns tick down between refreshes without asking the server.
 setInterval(() => {
-  document.querySelectorAll("[data-est]").forEach((el) => { el.textContent = countdown(el.dataset.est); });
+  document.querySelectorAll("[data-est]").forEach((el) => {
+    el.textContent = countdown(el.dataset.est);
+    el.classList.toggle("due", isDue(el.dataset.est));
+  });
 }, 15000);
+
+// The row of links to your teams, on the match list and on each team's page.
+function teamChips(eventId, teams, currentId = null) {
+  return `<div class="chips">${teams.map((t) => teamLink(eventId, { ...t, mine: true }, currentId)).join("")}</div>`;
+}
 
 // ------------------------------------------------------------------ match list (front screen)
 async function showBoard(eventId, { jumpToLatest = false } = {}) {
@@ -258,8 +270,10 @@ async function showBoard(eventId, { jumpToLatest = false } = {}) {
   setBar({ title: "Matches", back: null });
   if (!view().querySelector(".board")) view().innerHTML = `<p class="empty">Loading matches…</p>`;
 
+  const here = location.hash;
   await run(async () => {
     const d = await api(`/api/event/${eventId}`);
+    if (location.hash !== here) return;      // moved to another screen while waiting
     setBar({ title: d.event.name, back: null });
 
     const earlier = d.matches.filter((m) => !m.recent);
@@ -280,7 +294,7 @@ async function showBoard(eventId, { jumpToLatest = false } = {}) {
       <div class="board-head">
         <a class="change-event" href="#/events">Change tournament</a>
         <div class="pace">${pace.map(esc).join("<br>")}</div>
-        <div class="chips">${d.my_teams.map((t) => teamLink(eventId, { ...t, mine: true })).join("")}</div>
+        ${teamChips(eventId, d.my_teams)}
       </div>`;
 
     // The button sits just before the recent matches. Earlier ones unfold above it,
@@ -322,8 +336,11 @@ async function showTeam(eventId, teamId) {
   setBar({ title: "Team", back: { label: "Matches", href: `#/event/${eventId}` } });
   if (!view().querySelector(".team-page")) view().innerHTML = `<p class="empty">Loading team…</p>`;
 
+  const here = location.hash;
   await run(async () => {
     const d = await api(`/api/event/${eventId}/team/${teamId}`);
+    if (location.hash !== here) return;      // moved to another team while waiting
+    const refreshing = view().querySelector(".team-page")?.dataset.team === String(teamId);
     const t = d.team, rk = d.ranking, sk = d.skills, c = d.computed;
     setBar({ title: t.number, back: { label: "Matches", href: `#/event/${eventId}` } });
 
@@ -344,7 +361,8 @@ async function showTeam(eventId, teamId) {
       </div>`;
     }
 
-    view().innerHTML = `<div class="team-page">
+    view().innerHTML = `<div class="team-page" data-team="${teamId}">
+      ${teamChips(eventId, d.my_teams, teamId)}
       <div class="team-head ${t.mine ? "mine" : ""}">
         <div class="t-number">${esc(t.number)}</div>
         <div class="t-name">${esc(t.name || "")}${t.robot ? ` · “${esc(t.robot)}”` : ""}</div>
@@ -366,7 +384,7 @@ async function showTeam(eventId, teamId) {
       ${d.matches.length ? d.matches.map((m) => matchRow(m, eventId, teamId)).join("") : `<p class="empty">No matches yet.</p>`}
       <p class="updated">Updated ${clock(d.server_now)}</p>
     </div>`;
-    window.scrollTo(0, 0);
+    if (!refreshing) window.scrollTo(0, 0);  // a refresh keeps your place
   });
 }
 
