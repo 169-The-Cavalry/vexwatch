@@ -31,6 +31,8 @@ hasn't started yet:
                           previous match's estimate + recent time per match )
                and never earlier than now
 
+At a multi-day tournament, the delay and time per match are learned fresh each day.
+
 ## Run it
 
 **Without Docker** (quickest while developing):

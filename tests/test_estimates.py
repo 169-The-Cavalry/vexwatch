@@ -53,6 +53,42 @@ def test_scored_without_start_time_counts_as_done():
     assert 0 not in est and 1 in est
 
 
+def two_days():
+    """Four matches on day 1, all started 14 min late, then four from 9:00 on day 2."""
+    day1, day2 = schedule(4), schedule(4)
+    for m in day1:
+        m["started"] = m["scheduled"] + mins(14)
+        m["scored"] = True
+    for m in day2:
+        m["id"] += 4
+        m["scheduled"] += timedelta(days=1)
+    return day1 + day2
+
+
+def test_new_day_forgets_yesterdays_delay():
+    matches = two_days()
+    est, late, _ = estimate_starts(matches, now=T0 + timedelta(days=1) - mins(30))
+    assert late == timedelta(0)
+    assert all(est[m["id"]] == m["scheduled"] for m in matches[4:])
+
+
+def test_new_day_learns_its_own_delay():
+    matches = two_days()
+    matches[4]["started"] = matches[4]["scheduled"] + mins(3)
+    est, late, _ = estimate_starts(matches, now=matches[4]["started"] + mins(1))
+    assert late == mins(3)
+    assert est[5] == matches[5]["scheduled"] + mins(3)
+
+
+def test_todays_delay_does_not_spill_into_tomorrow():
+    matches = two_days()
+    matches[3]["started"], matches[3]["scored"] = None, False      # day 1 not finished yet
+    est, late, _ = estimate_starts(matches, now=matches[2]["started"] + mins(1))
+    assert late == mins(14)
+    assert est[3] == matches[3]["scheduled"] + mins(14)
+    assert est[4] == matches[4]["scheduled"]
+
+
 def test_pattern_wildcard_is_one_letter():
     regex, candidates = parse_pattern("169*")
     assert regex.match("169A") and regex.match("169Z")
