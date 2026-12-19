@@ -46,3 +46,29 @@ def test_scored_flag_still_counts():
 def test_zero_zero_is_eventually_final():
     assert not is_scored(match(), START + timedelta(minutes=19))
     assert is_scored(match(), START + timedelta(minutes=20))
+
+
+class FakeClient:
+    """An event with one division holding the given matches."""
+    def __init__(self, matches):
+        self.matches = matches
+
+    def get_one(self, path, ttl=0):
+        return {"id": 1, "divisions": [{"id": 1, "name": "Division 1"}]}
+
+    def get_all(self, path, params=None, ttl=0):
+        return self.matches
+
+
+@pytest.mark.parametrize("codes, label", [
+    ([2], "Qualification matches complete"),
+    ([2, 6], "Round of 16 matches complete"),
+    ([5, 2, 6], "All matches complete"),
+])
+def test_complete_label_names_the_last_round_posted(codes, label):
+    matches = [{**match(red=50, blue=40), "id": code, "round": code} for code in codes]
+    service = VexService(FakeClient(matches), clock=lambda: START + timedelta(hours=1))
+    regex, _ = parse_pattern("169*")
+    _, _, divisions, _ = service._event_matches(1, regex)
+    assert divisions[0]["finished"]
+    assert divisions[0]["complete_label"] == label

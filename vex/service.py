@@ -94,6 +94,16 @@ def sort_key(match):
     return (round_info(match)[2], match.get("instance") or 0, match.get("matchnum") or 0)
 
 
+def complete_label(last_round):
+    """
+    What to say when every match posted so far is over. Later rounds may not be
+    posted yet, so name the round that ended unless it was the final.
+    """
+    if last_round == "Final":
+        return "All matches complete"
+    return f"{last_round} matches complete"
+
+
 # A started match still showing 0-0 after this long is taken to be a real 0-0 result.
 ZERO_ZERO_AFTER = timedelta(minutes=20)
 
@@ -220,6 +230,7 @@ class VexService:
                 "cycle_minutes": minutes(cycle),
                 "underway": any(m["started"] or m["scored"] for m in matches),
                 "finished": bool(matches) and all(m["scored"] for m in matches),
+                "complete_label": complete_label(matches[-1]["round"]) if matches else None,
             })
             all_matches += matches
 
@@ -253,6 +264,7 @@ class VexService:
             "id": m["id"],
             "name": short_name(m),
             "long_name": m.get("name"),
+            "round": round_info(m)[0],
             "division": (division or {}).get("name"),
             "field": m.get("field"),
             "scheduled": parse_time(m.get("scheduled")),

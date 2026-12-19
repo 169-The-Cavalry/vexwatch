@@ -252,7 +252,7 @@ setInterval(() => {
 }, 15000);
 
 // ------------------------------------------------------------------ match list (front screen)
-async function showBoard(eventId) {
+async function showBoard(eventId, { jumpToLatest = false } = {}) {
   store.set("eventId", eventId);
   state.refresher = () => showBoard(eventId);
   setBar({ title: "Matches", back: null });
@@ -264,15 +264,15 @@ async function showBoard(eventId) {
 
     const earlier = d.matches.filter((m) => !m.recent);
     let shown = state.showEarlier ? d.matches : d.matches.filter((m) => m.recent);
-    const allDone = d.divisions.length && d.divisions.every((x) => x.finished);
-    if (!shown.length && earlier.length) shown = d.matches;   // event over: show everything
+    const nothingRecent = !shown.length && earlier.length;
+    if (nothingRecent) shown = d.matches;                     // event over: show everything
 
     const pace = d.divisions.map((x) => {
-      if (x.finished) return "All matches complete";
-      if (!x.underway) return "Not started yet";
+      const prefix = d.divisions.length > 1 ? `${x.name}: ` : "";
+      if (x.finished) return prefix + x.complete_label;
+      if (!x.underway) return prefix + "Not started yet";
       const late = Math.round(x.late_minutes);
       const label = late >= 2 ? `Running ~${late} min behind` : late <= -2 ? `Running ~${-late} min ahead` : "On schedule";
-      const prefix = d.divisions.length > 1 ? `${x.name}: ` : "";
       return `${prefix}${label} · ~${x.cycle_minutes} min per match`;
     });
 
@@ -283,23 +283,34 @@ async function showBoard(eventId) {
         <div class="chips">${d.my_teams.map((t) => teamLink(eventId, { ...t, mine: true })).join("")}</div>
       </div>`;
 
-    if (earlier.length && !allDone) {
-      html += `<button id="toggle-earlier" class="ghost">${state.showEarlier
+    // The button sits just before the recent matches. Earlier ones unfold above it,
+    // so "Hide" stays within reach instead of at the top of a long list.
+    let toggle = "";
+    if (earlier.length && !nothingRecent) {
+      toggle = `<button id="toggle-earlier" class="ghost">${state.showEarlier
         ? "Hide earlier matches"
         : `Show ${earlier.length} earlier match${earlier.length === 1 ? "" : "es"}`}</button>`;
     }
     if (!d.matches.length) {
       html += `<p class="empty">No matches for ${esc(pattern())} yet. They appear here once the event's qualification schedule is posted.</p>`;
     }
-    html += shown.map((m) => matchRow(m, eventId)).join("");
+    const split = shown.findLastIndex((m) => !m.recent) + 1;
+    const rows = shown.map((m) => matchRow(m, eventId));
+    html += rows.slice(0, split).join("") + toggle + rows.slice(split).join("");
     const speed = state.config.speed && state.config.speed !== 1 ? ` · demo running ${state.config.speed}× real time` : "";
     html += `<p class="updated">Updated ${clock(d.server_now)} · refreshes every ${state.config.refresh_seconds}s${speed}</p></div>`;
 
     view().innerHTML = html;
     $("#toggle-earlier")?.addEventListener("click", () => {
       state.showEarlier = !state.showEarlier;
-      showBoard(eventId);
+      showBoard(eventId, { jumpToLatest: true });
     });
+    if (jumpToLatest) {
+      // Showing: put the last completed match at the top. Hiding: back to the top.
+      const last = shown.findLastIndex((m) => m.state === "final");
+      const row = state.showEarlier && view().querySelectorAll(".match")[last];
+      window.scrollTo(0, row ? row.getBoundingClientRect().top + window.scrollY - $("#bar").offsetHeight - 8 : 0);
+    }
     if (state.boardScroll) { window.scrollTo(0, state.boardScroll); state.boardScroll = 0; }
   });
 }

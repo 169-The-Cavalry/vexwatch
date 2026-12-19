@@ -15,7 +15,8 @@ the web address you were given.
    - **Orange border:** we lost
 3. **Tap a team number** to see that team's rank, record and matches.
 4. **Tap "Show earlier matches"** to see matches that ended more than a few
-   minutes ago.
+   minutes ago. The list jumps to the last completed match. Scroll up for older
+   ones.
 
 The list updates itself about every 30 seconds. To update it right away, tap **↻**
 at the top. Results appear once the official score is posted, so there can be a
